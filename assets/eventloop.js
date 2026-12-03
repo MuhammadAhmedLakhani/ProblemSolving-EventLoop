@@ -65,7 +65,7 @@
 
 // /geting ticker
 
-// const ticker = document.querySelector("#ticker");
+const ticker = document.querySelector("#ticker");
 
 
 let count = 0;
@@ -91,16 +91,106 @@ setInterval(() => {
 // It continues from where it was.
 
 
-// //setting click Event
+//setting click Event
 let time = 3000;
 
 const blockTimer = document.querySelector("#block");
 blockTimer.addEventListener("click", () => {
     let start = Date.now();
     console.log("click initited");
-    while (Date.now() - start < time) {
-        console.log("running")
-    };
+    while (Date.now() - start < time) { };
 }
 )
+
+
+// Stage 3: The chunks button
+
+// The same 3 seconds of work, but in small bites so the ticker never freezes.
+
+// The idea: instead of one big 3000 ms chunk, work for about 50 ms,
+//  then stop, and schedule "continue" with setTimeout(..., 0). 
+// Stopping means the cook's hands are empty for a moment, 
+// so the cook can take the next ticket, and the ticker gets its turn. 
+// Then the next bite starts, and so on, until 3 seconds of real time have passed.
+// let time = 3000;
+
+// const chunks = document.querySelector("#chunks");
+
+// const chunk = () => {
+//     let chuckTime = 150;
+//     let done = 0;
+//     const step = () => {
+//         let startTime = Date.now();
+//         console.log("running")
+//         while (done < time && Date.now() - startTime < chuckTime) {
+//             console.log("inside while")
+//             done += 50;
+//             while(Date.now() - startTime < 50)
+//             console.log("done", done)
+//         }
+//         if (done < time) {
+//             console.log("consition passed")
+//             setTimeout(step, 0);
+//         }
+//     }
+//     step()
+// }
+// // chunks.addEventListener("click", chunk);
+
+
+//AI slop
+
+
+// const chunks = document.querySelector("#chunks");
+
+// const chunk = () => {
+//     const totalTime = 3000;
+//     const chunkTime = 50;
+//     const overallStart = Date.now();
+
+//     const step = () => {
+//         const chunkStart = Date.now();
+
+//         while (Date.now() - chunkStart < chunkTime &&
+//                Date.now() - overallStart < totalTime) {
+//             // Perform a small portion of actual work here.
+//         }
+
+//         if (Date.now() - overallStart < totalTime) {
+//                 setTimeout(step, 0);
+//         } else {
+//             console.log("Work completed");
+//         }
+//     };
+
+//     step();
+// };
+// chunks.addEventListener("click", chunk);
+// console.log("here")
+// // const ticker = () => Number(document.querySelector("#ticker").textContent);
+// console.log("here")
+// // const t0 = ticker();
+// document.querySelector("#chunks").click();
+// setTimeout(() => console.log("ticks during chunks:", ticker() - t0), 3500);
+
+
+// ---------------------- Simpler Version (stage 3 )  ---------------------------------
+let button = document.querySelector("#chunks")
+let startedAt = 0;                                
+
+const startRun = () => {                          
+  startedAt = Date.now();
+  step();
+};
+
+const step = () => {                               
+  const sliceStart = Date.now();
+  while (Date.now() - sliceStart < 50) {}
+  if (Date.now() - startedAt < 3000) setTimeout(step, 0);
+  else console.log("finished after", Date.now() - startedAt, "ms");
+};
+
+button.addEventListener("click", startRun);
+
+
 
