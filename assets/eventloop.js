@@ -68,11 +68,11 @@
 const ticker = document.querySelector("#ticker");
 
 
-let count = 0;
-setInterval(() => {
-    count = count + 1;
-    ticker.textContent = count;
-}, 100)
+// let count = 0;
+// setInterval(() => {
+//     count = count + 1;
+//     ticker.textContent = count;
+// }, 100)
 
 
 // Stage 2: The block button
@@ -175,22 +175,91 @@ blockTimer.addEventListener("click", () => {
 
 
 // ---------------------- Simpler Version (stage 3 )  ---------------------------------
-let button = document.querySelector("#chunks")
-let startedAt = 0;                                
+let button = document.querySelector("#chunks");
+let statusInfo = document.querySelector("#status");
 
-const startRun = () => {                          
-  startedAt = Date.now();
-  step();
+//limiting event proedure
+let workingStatus = false;
+
+let startedAt = 0;
+
+const startRun = () => {
+
+    if (workingStatus) return
+    statusInfo.textContent = "working"
+    workingStatus = true;
+    startedAt = Date.now();
+    step();
 };
 
-const step = () => {                               
-  const sliceStart = Date.now();
-  while (Date.now() - sliceStart < 50) {}
-  if (Date.now() - startedAt < 3000) setTimeout(step, 0);
-  else console.log("finished after", Date.now() - startedAt, "ms");
+const step = () => {
+    
+    const sliceStart = Date.now();
+    while (Date.now() - sliceStart < 50) { }
+    if (Date.now() - startedAt < 3000) setTimeout(step, 0);
+    else {
+        console.log("finished after", Date.now() - startedAt, "ms")
+        statusInfo.textContent = "idle";
+        workingStatus = false;
+    };
 };
 
 button.addEventListener("click", startRun);
 
+//================================================================================================================
+
+// Here are the Stage 4 requirements in plain terms, with the page elements named:
+//  #ticker, #chunks, #block, and #status.
+
+// Requirements
+// #	Requirement	                                        How to check
+// R1	When the page loads, #status shows idle.	        Reload and read it.
+// R2	Clicking #chunks when nothing is running
+// sets #status to working and starts
+//  one run of about 3 seconds of work,
+//  in slices of about 50 ms, measured by the real clock.
+// 	                                                        Click, and read the status right away.
+// R3	When that run finishes, #status goes back to idle.	Wait about 3.5 seconds, and read it.
+// R4	Clicking #chunks while a run is already in progress does nothing: no second run starts,
+//  the status doesn't change, and the first run's length isn't affected.
+// Click twice quickly, and count how many runs finish.
+// R5	After a run finishes, clicking #chunks again starts a full new run, which also takes about 3 seconds.
+// Click again after R3.
+// R6	#ticker keeps increasing during the whole chunked run.	Compare the ticker value before and after.
+// R7	No errors in the console, and no leftover debug logs inside the slices.	Check the console.
+// What the guard is
+
+// A true/false variable, declared outside your functions so it keeps its value between clicks.
+//  It's false when nothing is running. The click handler for #chunks checks it first: if it's true,
+//  the handler stops immediately. Otherwise,
+//  the handler sets it to true, sets the status to working,
+//  and starts the run. When the run finishes
+// (the branch of your slice function that stops scheduling more slices),
+//  set the variable back to false and the status to idle.
+//  You already used this pattern in the password Show/Hide button.
+
+// Three decisions to write down as comments, before coding
+// What does #block do while a chunked run is in progress?
+// Either it ignores the click (using the same variable), or it runs anyway.
+// If it runs anyway, the chunked run's elapsed time keeps counting during the freeze,
+//  so the chunked run will end sooner than expected.
+//  I'd share the variable and ignore it, so there's only one "something is running" state.
+// Should clicking #block also set the status to working? Try it and watch what you see.
+// Browsers only repaint the page after the current code finishes, so the text changes in memory,
+//  but the screen can't update until the 3-second loop is over. Write down what you observe,
+//  and what that means for showing a status during blocking code.
+// What happens if the user clicks #chunks during a #block run?
+//  The browser can't process the click until the block finishes,
+// so it handles the click afterwards. Decide whether that's acceptable,
+//  and write down what you see.
+
+
+
+// Order of work
+// Add #status to the page, showing idle.
+// Add the variable and the check at the top of the #chunks click handler.
+// Set the status to working and the variable to true at the start of a run.
+// Set them back at the end of a run.
+// Test R4 and R5 before anything else, because they are the ones that fail most often.
 
 
